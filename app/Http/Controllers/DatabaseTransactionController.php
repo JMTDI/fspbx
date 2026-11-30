@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\DatabaseTransaction;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
@@ -16,7 +18,7 @@ class DatabaseTransactionController extends Controller
 
     public function index()
     {
-        if (! userCheckPermission('database_transaction_view')) {
+        if (! $this->canAccessHistory('database_transaction_view')) {
             return redirect('/');
         }
 
@@ -38,7 +40,7 @@ class DatabaseTransactionController extends Controller
 
     public function getData(Request $request)
     {
-        if (! userCheckPermission('database_transaction_view')) {
+        if (! $this->canAccessHistory('database_transaction_view')) {
             return response()->json([
                 'messages' => ['error' => [__('Access denied.')]],
             ], 403);
@@ -72,15 +74,15 @@ class DatabaseTransactionController extends Controller
             ->appends($request->query());
     }
 
-    public function show(DatabaseTransaction $database_transaction): JsonResponse
+    public function show(string $database_transaction): JsonResponse
     {
-        if (! userCheckPermission('database_transaction_view')) {
+        if (! $this->canAccessHistory('database_transaction_view')) {
             return response()->json([
                 'messages' => ['error' => [__('Access denied.')]],
             ], 403);
         }
 
-        $transaction = $this->findScopedTransaction($database_transaction->database_transaction_uuid);
+        $transaction = $this->findScopedTransaction($database_transaction);
 
         if (! $transaction) {
             return response()->json([
@@ -93,15 +95,15 @@ class DatabaseTransactionController extends Controller
         ]);
     }
 
-    public function undo(DatabaseTransaction $database_transaction): JsonResponse
+    public function undo(string $database_transaction): JsonResponse
     {
-        if (! userCheckPermission('database_transaction_edit')) {
+        if (! $this->canAccessHistory('database_transaction_edit')) {
             return response()->json([
                 'messages' => ['error' => [__('Access denied.')]],
             ], 403);
         }
 
-        $transaction = $this->findScopedTransaction($database_transaction->database_transaction_uuid);
+        $transaction = $this->findScopedTransaction($database_transaction);
 
         if (! $transaction) {
             return response()->json([
@@ -125,6 +127,10 @@ class DatabaseTransactionController extends Controller
 
         try {
             $this->restoreTransaction($transaction, $payload);
+        } catch (AuthorizationException) {
+            return response()->json([
+                'messages' => ['error' => [__('Access denied.')]],
+            ], 403);
         } catch (\Throwable $e) {
             logger('DatabaseTransactionController@undo error: '.$e->getMessage().' at '.$e->getFile().':'.$e->getLine());
 
@@ -136,6 +142,11 @@ class DatabaseTransactionController extends Controller
         return response()->json([
             'messages' => ['success' => [__('Transaction undone successfully.')]],
         ]);
+    }
+
+    private function canAccessHistory(string $permission): bool
+    {
+        return userCheckPermission($permission) && Schema::hasTable('v_database_transactions');
     }
 
     private function scopedTransactions(Request $request): QueryBuilder
@@ -369,14 +380,29 @@ class DatabaseTransactionController extends Controller
 
     private function restoreTransaction(DatabaseTransaction $transaction, array $payload): void
     {
-        if (! class_exists('database')) {
-            require_once base_path('public/resources/require.php');
-        }
+        require_once public_path('resources/classes/database.php');
 
+        $connection = DB::connection();
         $database = new \database();
+        $database->db = $connection->getPdo();
+        $database->type = $connection->getDriverName();
+        $database->domain_uuid = $transaction->domain_uuid;
         $database->app_name = $transaction->app_name;
         $database->app_uuid = $transaction->app_uuid;
-        $database->save($payload);
+        $checkPermission = static function (string $permission): bool {
+            if (! userCheckPermission($permission)) {
+                throw new AuthorizationException();
+            }
+
+            return true;
+        };
+
+        $connection->transaction(function () use ($database, $payload, $checkPermission) {
+            $result = $database->save($payload, true, $checkPermission, auth()->id());
+            if (($result['code'] ?? null) !== '200') {
+                throw new \RuntimeException('The transaction writer could not restore the original records.');
+            }
+        });
     }
 
     private function userOptions(): array
