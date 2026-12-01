@@ -25,7 +25,6 @@ class Update197
         'resources/login.php',
         'resources/check_auth.php',
         'secure/index.php',
-        'core/domains/domains.php',
         'core/default_settings/app_config.php',
     ];
 
@@ -39,12 +38,6 @@ class Update197
         'core/upgrade/app_config.php',
         'core/upgrade/app_menu.php',
         'core/upgrade/index.php',
-    ];
-
-    private const LEGACY_UPGRADE_CLI_FILES = [
-        'core/upgrade/upgrade.php',
-        'core/upgrade/upgrade_domains.php',
-        'core/upgrade/upgrade_schema.php',
     ];
 
     private const LEGACY_EDITOR_MENU_FILES = [
@@ -174,10 +167,6 @@ class Update197
                 return false;
             }
 
-            if (! $this->replaceLegacyUpgradeCliFiles()) {
-                return false;
-            }
-
             if (! $this->replaceLegacyEditorMenuFiles()) {
                 return false;
             }
@@ -269,21 +258,6 @@ class Update197
     private function replaceLegacyDashboardCallerFiles(): bool
     {
         foreach (self::LEGACY_DASHBOARD_CALLER_FILES as $relativePath) {
-            if (! $this->downloadAndReplaceFile(
-                self::PUBLIC_REPOSITORY_RAW_URL.$relativePath,
-                public_path($relativePath),
-                $relativePath
-            )) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private function replaceLegacyUpgradeCliFiles(): bool
-    {
-        foreach (self::LEGACY_UPGRADE_CLI_FILES as $relativePath) {
             if (! $this->downloadAndReplaceFile(
                 self::PUBLIC_REPOSITORY_RAW_URL.$relativePath,
                 public_path($relativePath),
