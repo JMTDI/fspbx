@@ -69,6 +69,8 @@ use App\Console\Commands\Updates\Update213;
 use App\Console\Commands\Updates\Update220;
 use App\Console\Commands\Updates\Update222;
 use App\Console\Commands\Updates\Update225;
+use App\Console\Commands\Updates\Update232;
+use App\Console\Commands\Updates\Update233;
 use App\Console\Commands\Updates\Update0917;
 use App\Console\Commands\Updates\Update0918;
 use App\Console\Commands\Updates\Update0924;
@@ -234,6 +236,8 @@ class UpdateApp extends Command
             '2.2.0' => Update220::class,
             '2.2.2' => Update222::class,
             '2.2.5' => Update225::class,
+            '2.3.2' => Update232::class,
+            '2.3.3' => Update233::class,
             // Add more versions as needed
         ];
 
