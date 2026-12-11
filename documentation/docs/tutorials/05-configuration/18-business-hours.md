@@ -11,7 +11,7 @@ Use **Business Hours** to decide where a call goes based on the local day and ti
 
 ## Create the schedule
 
-1. Switch to the account that owns the main phone number. Have the open and closed destinations ready. For this example, configure the **Main Menu** greeting and its 1 key to reach the Sales ring group, and make sure the Reception mailbox has an after-hours greeting.
+1. Switch to the account that owns the main phone number. For the open-hours destination, [create the Sales ring group](./20-ring-groups.md) and [set up the Main Menu Virtual Receptionist](./19-virtual-receptionists.md) with key **1** pointing to Sales. For the closed-hours destination, make sure the Reception mailbox has an after-hours greeting.
 2. Open **Business Hours** and click **Create**. Enter a **Name** such as `Main Office Hours`, keep the suggested unused **Extension**, and select the office's **Time Zone**. You can dial this extension internally to test the schedule.
 3. Under **When do you want to receive calls?**, select **Only during specific hours**. In **Time Slots**, select Monday through Friday, set **From** to **9:00 AM** and **To** to **5:00 PM**, then set **Choose Action** to **Virtual Receptionist** and **Target** to **Main Menu**.
 4. Under **Closed Hours**, set **Choose Action** to **Voicemail** and **Target** to the Reception mailbox. Click **Save**.
@@ -25,7 +25,15 @@ After you save, the schedule opens for editing. Select **Holidays** and click **
 1. For a one-off closure, choose **Single Date**, enter a **Holiday Description**, and select the **Date**. Leave the times empty for a full-day closure. For an early closure, enter both **Start Time** and **End Time** for the period you want to override.
 2. Set **Choose Action** to **Voicemail**, select the Reception mailbox as **Target**, and click **Save**.
 
-Use **Date Range** for a closure spanning several dates. The holiday picker also offers named US, Canadian, and UK holidays and a **Recurring Pattern** option.
+Use **Date Range** for a closure spanning several dates. Use **Recurring Pattern** to define your own repeating closure, such as December 25 every year.
+
+### Use a public holiday calendar
+
+Choose **Public Holiday Calendar**, select a country, and optionally select a state or region. Choose **All public holidays** to follow the whole calendar, or **Choose holidays** to follow individual holidays each year. Select a preview year to check the dates and local hours, then choose the destination and save.
+
+Calendars use the holiday's actual date. For example, selecting US Christmas covers December 25 each year, including years when it falls on a weekend. For a separate office closure on the preceding Friday, add a **Single Date** rule.
+
+Each FS PBX release includes the latest Vacanza calendar available when the release is built. After the update's background rebuild finishes, saved selections follow corrected dates and new years. **All public holidays** also picks up holidays added to your country or region. A manual holiday takes priority when its hours overlap a public calendar. Existing US, Canadian, and UK holiday presets retain their original recurrence rules.
 
 ## Connect and test the main number
 
